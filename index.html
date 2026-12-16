@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Monde de la Météo</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="clouds.css">
+</head>
+<body>
+<header>
+  <h1>☁️ Le Monde de la Météo ⚡</h1>
+  <p>Choisis un temps et regarde ce qui se passe dans le ciel !</p>
+</header>
+
+<main>
+  <nav class="menu" aria-label="Menu">
+    <a href="#stage">🎬 La scène</a><a href="#guide">🔭 Guide des nuages</a><a href="#cquiz">🕵️ Défi</a><a href="#labo">🧪 Labo</a><a href="#quiz">🧠 Quiz</a>
+  </nav>
+  <nav id="buttons" aria-label="Choisis la météo"></nav>
+
+  <section id="stage">
+    <canvas id="scene" width="900" height="450" aria-label="Scène météo animée"></canvas>
+    <div id="temp"><span id="tempIcon">🌡️</span> <b id="tempVal">20</b>°C</div>
+    <div id="hint">👆 Touche le ciel !</div>
+  </section>
+
+  <section id="info" class="card">
+    <h2 id="infoTitle"></h2>
+    <p id="infoHow"></p>
+    <p class="fun">💡 <b>Le savais-tu ?</b> <span id="infoFun"></span></p>
+    <p class="tip">🎒 <b>Je m'habille :</b> <span id="infoWear"></span></p>
+  </section>
+
+  <section id="quiz" class="card">
+    <h2>🧠 Le quiz du petit météorologue</h2>
+    <div id="quizBox"></div>
+  </section>
+
+  <section id="guide" class="card">
+    <h2>🔭 Le petit guide des nuages</h2>
+    <p>Lève la tête ! Les nuages ne sont pas tous pareils : ils vivent à des hauteurs différentes et chacun annonce un temps. <b>Touche un nuage</b> pour faire sa connaissance.</p>
+    <div id="sky"></div>
+    <div id="cloudCard" class="cloudcard"></div>
+    <div id="journal"></div>
+  </section>
+
+  <section id="words" class="card">
+    <h2>🔤 Les mots magiques des nuages</h2>
+    <p>Les noms des nuages sont du latin. Si tu connais ces petits mots, tu sais lire le ciel !</p>
+    <div id="chips"></div>
+    <p id="chipText" class="fun">Touche un mot pour découvrir ce qu'il veut dire.</p>
+  </section>
+
+  <section id="cquiz" class="card">
+    <h2>🕵️ Le défi du chasseur de nuages</h2>
+    <div id="cquizBox"></div>
+  </section>
+
+  <section id="labo" class="card">
+    <h2>🧪 Le labo : fabrique ton ciel</h2>
+    <div class="exps">
+      <div class="exp"><h3>☁️ Un nuage dans un verre</h3>
+        <ol><li>Demande à un adulte de verser de l'eau bien chaude dans un grand verre.</li>
+        <li>Pose une assiette remplie de glaçons sur le verre.</li>
+        <li>Regarde : de la buée monte et se transforme en petit nuage sous l'assiette !</li></ol>
+        <p class="fun">Pourquoi ? L'air chaud et humide se refroidit au contact du froid : la vapeur d'eau devient de minuscules gouttes.</p></div>
+      <div class="exp"><h3>🌧️ La pluie dans un bocal</h3>
+        <ol><li>Remplis un bocal d'eau aux trois quarts.</li>
+        <li>Pose dessus un nuage de mousse à raser (ou de chantilly).</li>
+        <li>Avec une pipette, fais tomber de l'eau colorée sur la mousse.</li>
+        <li>Quand le nuage est trop chargé, la couleur tombe en pluie !</li></ol>
+        <p class="fun">C'est comme un vrai nuage : quand il est trop lourd d'eau, il laisse tomber ses gouttes.</p></div>
+    </div>
+  </section>
+
+  <section id="dress" class="card">
+    <h2>🌡️ Le thermomètre magique</h2>
+    <p>Bouge le curseur pour changer la température !</p>
+    <input type="range" id="slider" min="-15" max="40" value="20" aria-label="Température">
+    <p id="sliderText" class="big"></p>
+  </section>
+</main>
+
+<footer>Fait avec ❤️ pour un petit curieux de 9 ans<br>Inspiré par le livre « Le petit guide des nuages » de Blandine Pluchet (textes et dessins refaits ici avec nos propres mots).</footer>
+<script src="app.js"></script>
+<script src="clouds.js"></script>
+</body>
+</html>
