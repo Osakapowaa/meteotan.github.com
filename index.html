@@ -2,589 +2,355 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Météotan – Le petit guide des nuages</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MétéoQuiz</title>
 <style>
-:root{
-  --sky1:#5ab4ff; --sky2:#bfe6ff;
-  --ink:#1d3557; --card:#ffffffee; --accent:#ff7b54; --good:#2bb673;
-}
+:root{--bleu:#2b6cb0;--clair:#ebf4ff;--fonce:#1a365d;--accent:#f6ad55;--vert:#38a169;--rouge:#e53e3e}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;
-  color:var(--ink);
-  background:linear-gradient(#dff3ff,#fff8e7);
-  line-height:1.5;
-}
-nav{
-  position:sticky;top:0;z-index:50;
-  display:flex;gap:6px;justify-content:center;flex-wrap:wrap;
-  background:#1d3557;padding:8px;
-}
-nav a{
-  color:#fff;text-decoration:none;font-weight:bold;
-  padding:6px 12px;border-radius:20px;font-size:.95rem;
-}
-nav a:hover{background:var(--accent)}
-section{max-width:1000px;margin:0 auto;padding:28px 16px}
-h2{font-size:1.8rem;margin-bottom:10px}
-p.lead{margin-bottom:16px;font-size:1.05rem}
-
-/* ---------- SCÈNE ---------- */
-#stage{padding-top:16px}
-.scene{
-  position:relative;height:430px;border-radius:24px;overflow:hidden;
-  background:linear-gradient(#5ab4ff,#bfe6ff);
-  transition:background 1.2s;
-  box-shadow:0 8px 24px #0003;cursor:pointer;
-  user-select:none;
-}
-.scene.night{background:linear-gradient(#0b1d3a,#2c4a7c)}
-.scene.storm{background:linear-gradient(#4a5568,#8a97a8)}
-.scene.rain{background:linear-gradient(#7a8fa6,#b7c6d4)}
-.scene.snow{background:linear-gradient(#a9bdd6,#e8f0f8)}
-.scene.fog{background:linear-gradient(#c9d1d6,#eceff1)}
-.sun{
-  position:absolute;top:30px;right:60px;width:90px;height:90px;border-radius:50%;
-  background:radial-gradient(#fff6a5,#ffd23f);
-  box-shadow:0 0 50px 20px #ffe27a99;
-  animation:pulse 4s ease-in-out infinite;
-  transition:opacity 1s,transform 1s;
-}
-.sun::before{
-  content:"";position:absolute;inset:-26px;border-radius:50%;
-  background:repeating-conic-gradient(#ffd23f88 0 6deg,transparent 6deg 24deg);
-  animation:spin 22s linear infinite;
-  -webkit-mask:radial-gradient(circle,transparent 46px,#000 47px);
-          mask:radial-gradient(circle,transparent 46px,#000 47px);
-}
-.scene.night .sun{background:radial-gradient(#fff,#dfe8ff);box-shadow:0 0 30px 10px #dfe8ff88}
-.scene.night .sun::before{display:none}
-.scene.storm .sun,.scene.rain .sun,.scene.snow .sun,.scene.fog .sun{opacity:.15;transform:scale(.7)}
-@keyframes pulse{50%{transform:scale(1.06)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-.stars{position:absolute;inset:0;opacity:0;transition:opacity 1s;pointer-events:none}
-.scene.night .stars{opacity:1}
-.star{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;animation:twinkle 2s infinite}
-@keyframes twinkle{50%{opacity:.2}}
-
-.cloud{
-  position:absolute;width:170px;height:70px;
-  filter:drop-shadow(0 6px 6px #0002);
-  animation:drift linear infinite;
-}
-.cloud svg{width:100%;height:100%}
-@keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(1200px)}}
-.scene.storm .cloud path,.scene.rain .cloud path{fill:#7b8794}
-.scene.night .cloud path{fill:#8fa3c4}
-
-.ground{
-  position:absolute;bottom:0;left:0;right:0;height:90px;
-  background:linear-gradient(#6fcf6f,#3aa655);
-  transition:background 1s;
-}
-.scene.snow .ground{background:linear-gradient(#fff,#dde8f2)}
-.hill{
-  position:absolute;bottom:60px;width:340px;height:120px;border-radius:50%;
-  background:#58bb6a;transition:background 1s;
-}
-.scene.snow .hill{background:#f4f9ff}
-.hill.a{left:-60px}.hill.b{right:-80px;width:420px;background:#4aa85d}
-.scene.snow .hill.b{background:#e8f1fa}
-
-.house{position:absolute;bottom:40px;left:46%;width:90px;height:80px;z-index:3}
-
-#fx{position:absolute;inset:0;pointer-events:none;z-index:4}
-.drop{position:absolute;width:2px;height:16px;background:#4f9dff;border-radius:2px;opacity:.8}
-.flake{position:absolute;color:#fff;text-shadow:0 0 4px #7aa;animation:fall linear infinite}
-@keyframes fall{to{transform:translateY(480px) rotate(360deg)}}
-.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
-.flash.go{animation:flash .5s}
-@keyframes flash{0%{opacity:0}10%{opacity:.9}30%{opacity:.1}45%{opacity:.7}100%{opacity:0}}
-.bolt{position:absolute;top:60px;z-index:5;font-size:80px;opacity:0;pointer-events:none}
-.bolt.go{animation:bolt .5s}
-@keyframes bolt{0%,100%{opacity:0}20%,60%{opacity:1}}
-.fogbank{position:absolute;left:-10%;right:-10%;bottom:40px;height:140px;
-  background:linear-gradient(transparent,#ffffffcc,#ffffffee);
-  opacity:0;transition:opacity 1.2s;z-index:3;filter:blur(6px);animation:fogmove 12s ease-in-out infinite alternate}
-.scene.fog .fogbank{opacity:1}
-@keyframes fogmove{to{transform:translateX(40px)}}
-.rainbow{
-  position:absolute;left:8%;bottom:70px;width:420px;height:210px;opacity:0;
-  border-radius:420px 420px 0 0;
-  border:18px solid transparent;
-  background:
-    conic-gradient(from 270deg at 50% 100%,#ff595e,#ffca3a,#8ac926,#1982c4,#6a4c93,#ff595e) border-box;
-  -webkit-mask:radial-gradient(circle at 50% 100%,transparent 62%,#000 63%,#000 99%,transparent 100%);
-          mask:radial-gradient(circle at 50% 100%,transparent 62%,#000 63%,#000 99%,transparent 100%);
-  transition:opacity 1.5s;pointer-events:none;z-index:2;
-}
-.scene.rainbow .rainbow{opacity:.85}
-.bird{position:absolute;font-size:26px;animation:fly 14s linear infinite;z-index:2}
-@keyframes fly{from{transform:translateX(-60px)}to{transform:translateX(1100px) translateY(-30px)}}
-
-.hud{
-  position:absolute;left:12px;top:12px;z-index:8;
-  background:var(--card);border-radius:16px;padding:8px 14px;font-weight:bold;
-}
-.hint{
-  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:8;
-  background:var(--card);padding:6px 14px;border-radius:20px;font-weight:bold;
-}
-.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
-.controls button,.btn{
-  border:none;background:#fff;color:var(--ink);font:inherit;font-weight:bold;
-  padding:10px 14px;border-radius:30px;cursor:pointer;
-  box-shadow:0 3px 0 #0002;transition:transform .15s,background .2s;
-}
-.controls button:hover,.btn:hover{transform:translateY(-2px);background:#ffe9a8}
-.controls button.on{background:var(--accent);color:#fff}
-.infobox{display:grid;gap:10px;grid-template-columns:1fr 1fr}
-@media(max-width:640px){.infobox{grid-template-columns:1fr}}
-.box{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 4px 12px #0001}
-
-/* ---------- GUIDE ---------- */
-.altitude{
-  position:relative;border-radius:24px;overflow:hidden;
-  background:linear-gradient(#2a6fb8 0%,#6db8f2 35%,#d3eeff 70%,#9be0a0 100%);
-  padding:18px 14px 12px;box-shadow:0 8px 20px #0003;
-}
-.layer{
-  position:relative;padding:12px 8px 14px;margin-bottom:6px;
-  border-bottom:2px dashed #ffffff88;
-}
-.layer h3{
-  color:#fff;text-shadow:0 1px 4px #0006;font-size:1.05rem;margin-bottom:6px;
-}
-.layer small{font-weight:normal;opacity:.9}
-.cloudrow{display:flex;gap:10px;flex-wrap:wrap}
-.cbtn{
-  border:none;background:#ffffffee;border-radius:18px;padding:8px 12px;
-  cursor:pointer;font:inherit;font-weight:bold;color:var(--ink);
-  display:flex;align-items:center;gap:6px;
-  box-shadow:0 3px 0 #0003;transition:transform .2s;
-  animation:bob 4s ease-in-out infinite;
-}
-.cbtn:nth-child(2n){animation-delay:-1.2s}.cbtn:nth-child(3n){animation-delay:-2.4s}
-.cbtn:hover{transform:scale(1.08) rotate(-2deg)}
-.cbtn svg{width:46px;height:30px}
-@keyframes bob{50%{transform:translateY(-4px)}}
-.plane{position:absolute;right:10px;top:6px;font-size:22px;animation:plane 9s linear infinite}
-@keyframes plane{from{transform:translateX(60px)}to{transform:translateX(-900px)}}
-
-.modal{
-  position:fixed;inset:0;background:#0008;z-index:100;display:none;
-  align-items:center;justify-content:center;padding:14px;
-}
-.modal.open{display:flex}
-.card{
-  background:#fff;border-radius:24px;max-width:640px;width:100%;
-  max-height:92vh;overflow:auto;padding:20px;position:relative;
-  animation:pop .3s;
-}
-@keyframes pop{from{transform:scale(.85);opacity:0}}
-.card .x{position:absolute;right:12px;top:10px;border:none;background:#eee;
-  width:34px;height:34px;border-radius:50%;font-size:1.1rem;cursor:pointer}
-.card h3{font-size:1.5rem;margin-bottom:4px}
-.card .latin{font-style:italic;opacity:.7;margin-bottom:8px}
-.mini{
-  height:170px;border-radius:16px;margin:10px 0;position:relative;overflow:hidden;
-  background:linear-gradient(#5ab4ff,#cdeeff);
-}
-.mini svg.big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70%;
-  animation:bob 5s ease-in-out infinite}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.fact{background:#eef7ff;border-radius:12px;padding:8px 10px;font-size:.92rem}
-.fact b{display:block;font-size:.8rem;opacity:.65;text-transform:uppercase}
-.tag{display:inline-block;padding:3px 10px;border-radius:12px;color:#fff;font-weight:bold;font-size:.85rem}
-
-/* ---------- MOTS ---------- */
-.words{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.word{
-  background:#fff;border:3px solid #1d3557;border-radius:16px;padding:8px 16px;
-  font-weight:bold;cursor:pointer;font-size:1.05rem;transition:.2s;
-}
-.word:hover,.word.on{background:#1d3557;color:#fff;transform:rotate(-2deg) scale(1.05)}
-#wordOut{min-height:60px}
-
-/* ---------- DÉFI ---------- */
-.cquiz{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 16px #0002}
-.cqscene{height:200px;border-radius:16px;position:relative;overflow:hidden;
-  background:linear-gradient(#5ab4ff,#cdeeff);margin-bottom:12px}
-.cqscene svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60%}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:560px){.choices{grid-template-columns:1fr}}
-.choices button{
-  padding:12px;border-radius:16px;border:3px solid #cfe3f5;background:#fff;
-  font:inherit;font-weight:bold;cursor:pointer;transition:.2s;
-}
-.choices button:hover{border-color:var(--accent)}
-.choices button.ok{background:var(--good);color:#fff;border-color:var(--good)}
-.choices button.ko{background:#e5484d;color:#fff;border-color:#e5484d;animation:shake .4s}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.score{font-weight:bold;margin-bottom:8px}
-
-/* ---------- LABO ---------- */
-.lab{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:700px){.lab{grid-template-columns:1fr}}
-.exp{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 4px 12px #0002}
-.exp ol{margin:8px 0 8px 20px}
-.why{background:#fff4cf;border-radius:12px;padding:10px;margin-top:8px}
-.anim{height:200px;border-radius:14px;background:#eaf6ff;margin:10px 0;position:relative;overflow:hidden}
-.glass{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:90px;height:110px;
-  border:4px solid #8aa;border-top:none;border-radius:0 0 18px 18px;background:#ffb27e66;overflow:hidden}
-.plate{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:140px;height:14px;
-  background:#fff;border:3px solid #9ab;border-radius:8px;z-index:2}
-.ice{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);display:flex;gap:2px;font-size:20px;z-index:2}
-.steam{position:absolute;bottom:130px;width:14px;height:14px;border-radius:50%;
-  background:#fff;opacity:0;filter:blur(2px)}
-.anim.run .steam{animation:steam 3s ease-out infinite}
-@keyframes steam{0%{opacity:0;transform:translateY(0) scale(.5)}30%{opacity:.9}100%{opacity:0;transform:translateY(-70px) scale(2)}}
-.jar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:110px;height:150px;
-  border:4px solid #8aa;border-top:none;border-radius:0 0 20px 20px;background:#bfe6ff88;overflow:hidden}
-.foam{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:130px;height:42px;
-  background:#fff;border-radius:40px;box-shadow:inset 0 -6px 0 #e3ecf4;z-index:2}
-.color{position:absolute;width:6px;height:6px;border-radius:50%;background:#ff4f7b;opacity:0}
-.anim.run .color{animation:dye 3s ease-in infinite}
-@keyframes dye{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:.8;transform:translateY(90px)}}
-.therm{
-  display:flex;gap:20px;align-items:center;background:var(--card);border-radius:22px;padding:18px;
-  box-shadow:0 4px 12px #0002;flex-wrap:wrap;justify-content:center;
-}
-.tube{width:34px;height:200px;background:#e8eef4;border-radius:17px 17px 0 0;position:relative;border:3px solid #9ab}
-.mercury{position:absolute;bottom:0;left:0;right:0;background:#e5484d;border-radius:0;transition:height .3s,background .3s}
-.bulb{width:60px;height:60px;border-radius:50%;background:#e5484d;margin-top:-8px;border:3px solid #9ab;transition:background .3s}
-.thermwrap{display:flex;flex-direction:column;align-items:center}
-.tcontrol{flex:1;min-width:240px}
-.tcontrol input[type=range]{width:100%}
-.big{font-size:2.4rem;font-weight:bold}
-
-/* ---------- QUIZ ---------- */
-.quiz{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 16px #0002}
-.qtext{font-size:1.2rem;font-weight:bold;margin:8px 0}
-.bar{height:10px;background:#dde;border-radius:6px;overflow:hidden;margin-bottom:10px}
-.bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
-.explain{margin-top:10px;background:#eaf7ee;padding:10px;border-radius:12px;display:none}
-.explain.show{display:block}
-footer{text-align:center;padding:30px 12px;opacity:.8;font-size:.9rem}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f7fafc;color:#2d3748;line-height:1.6}
+header{background:linear-gradient(135deg,var(--fonce),var(--bleu));color:#fff;padding:1rem 2rem;position:sticky;top:0;z-index:10}
+header h1{font-size:1.5rem}
+nav{margin-top:.5rem;display:flex;gap:.5rem;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.15);color:#fff;border:none;padding:.5rem 1rem;border-radius:20px;cursor:pointer;font-size:1rem}
+nav button:hover,nav button.actif{background:var(--accent);color:var(--fonce)}
+main{max-width:1000px;margin:2rem auto;padding:0 1rem}
+section{display:none}
+section.visible{display:block}
+h2{color:var(--fonce);margin-bottom:1rem}
+h3{color:var(--bleu);margin:1rem 0 .5rem}
+.hero,.quiz-box,.guide-contenu{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.hero{text-align:center;margin-bottom:1.5rem}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.carte{background:#fff;border-radius:12px;padding:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.1);cursor:pointer;text-align:center;border:2px solid transparent}
+.carte:hover{border-color:var(--accent)}
+.emoji{font-size:2.3rem;display:block}
+.guide-layout{display:grid;grid-template-columns:210px 1fr;gap:1rem}
+.guide-menu{background:#fff;border-radius:12px;padding:.8rem;height:fit-content}
+.guide-menu button{display:block;width:100%;text-align:left;background:none;border:none;padding:.6rem;border-radius:8px;cursor:pointer;font-size:1rem}
+.guide-menu button:hover{background:var(--clair)}
+.guide-menu button.actif{background:var(--bleu);color:#fff}
+.article{display:none}
+.article.visible{display:block}
+.article ul,.article ol{margin:0 0 1rem 1.5rem}
+.info{background:var(--clair);border-left:4px solid var(--bleu);padding:.8rem;border-radius:6px;margin:1rem 0}
+.alerte{background:#fffaf0;border-left:4px solid var(--accent);padding:.8rem;border-radius:6px;margin:1rem 0}
+table{width:100%;border-collapse:collapse;margin:1rem 0}
+th,td{padding:.5rem;border:1px solid #e2e8f0;text-align:left}
+th{background:var(--clair)}
+.progress{background:#e2e8f0;border-radius:10px;height:10px;margin:.5rem 0 1rem;overflow:hidden}
+.progress div{background:var(--vert);height:100%}
+.question{font-size:1.25rem;font-weight:600;margin-bottom:1rem}
+.reponse{display:block;width:100%;text-align:left;background:#f7fafc;border:2px solid #e2e8f0;padding:.8rem;margin-bottom:.5rem;border-radius:10px;cursor:pointer;font-size:1rem}
+.reponse:hover:not(:disabled){border-color:var(--bleu);background:var(--clair)}
+.reponse.bonne{background:#c6f6d5;border-color:var(--vert)}
+.reponse.mauvaise{background:#fed7d7;border-color:var(--rouge)}
+.explication{margin-top:1rem;padding:1rem;background:var(--clair);border-radius:8px}
+.btn{background:var(--bleu);color:#fff;border:none;padding:.7rem 1.5rem;border-radius:25px;cursor:pointer;font-size:1rem;margin:1rem .5rem 0 0}
+.btn:hover{background:var(--fonce)}
+.meta{display:flex;justify-content:space-between;color:#718096;font-size:.9rem}
+.final{text-align:center}
+.final .gros{font-size:4rem}
+.recherche{width:100%;padding:.8rem 1rem;border:2px solid #e2e8f0;border-radius:25px;font-size:1rem;margin-bottom:1rem}
+.terme{background:#fff;padding:.8rem 1rem;border-radius:10px;margin-bottom:.5rem}
+.terme strong{color:var(--bleu)}
+footer{text-align:center;padding:2rem;color:#718096}
+.illu{margin:1rem 0;text-align:center}
+.illu img{max-width:100%;max-height:320px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.illu figcaption{font-size:.8rem;color:#718096;margin-top:.4rem}
+.bandeau{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-bottom:1rem}
+@media(max-width:700px){.guide-layout{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<nav>
-  <a href="#stage">🎬 La scène</a>
-  <a href="#guide">🔭 Guide des nuages</a>
-  <a href="#mots">🔤 Mots magiques</a>
-  <a href="#cquiz">🕵️ Défi</a>
-  <a href="#labo">🧪 Labo</a>
-  <a href="#quiz">🧠 Quiz</a>
+<header>
+<h1>🌦️ MétéoQuiz</h1>
+<nav id="nav">
+<button data-nav="accueil" class="actif">🏠 Accueil</button>
+<button data-nav="guide">📖 Guide</button>
+<button data-nav="quiz">🧠 Quiz</button>
+<button data-nav="glossaire">🔤 Glossaire</button>
 </nav>
+</header>
 
-<!-- ================= SCÈNE ================= -->
-<section id="stage">
-  <h2>🎬 La scène météo</h2>
-  <p class="lead">Choisis un temps ou <b>touche le ciel</b> : tout change en direct !</p>
-
-  <div class="scene" id="scene">
-    <div class="stars" id="stars"></div>
-    <div class="sun" id="sun"></div>
-    <div class="rainbow"></div>
-    <div id="clouds"></div>
-    <span class="bird" style="top:90px;animation-duration:16s">🕊️</span>
-    <span class="bird" style="top:140px;animation-duration:22s;animation-delay:-8s">🐦</span>
-    <div class="hill a"></div><div class="hill b"></div>
-    <div class="ground"></div>
-    <svg class="house" viewBox="0 0 90 80">
-      <rect x="10" y="30" width="70" height="48" fill="#ffd9a0" stroke="#8a5a2b" stroke-width="3"/>
-      <polygon points="2,32 45,2 88,32" fill="#d9534f" stroke="#8a2b2b" stroke-width="3"/>
-      <rect x="36" y="46" width="18" height="32" fill="#8a5a2b"/>
-      <rect x="16" y="40" width="14" height="14" fill="#bfe6ff" stroke="#8a5a2b" stroke-width="2"/>
-      <rect x="60" y="40" width="14" height="14" fill="#bfe6ff" stroke="#8a5a2b" stroke-width="2"/>
-    </svg>
-    <div class="fogbank"></div>
-    <div id="fx"></div>
-    <div class="flash" id="flash"></div>
-    <div class="bolt" id="bolt">⚡</div>
-    <div class="hud" id="hud">🌡️ <span id="tempHud">20</span>°C</div>
-    <div class="hint">👆 Touche le ciel !</div>
-  </div>
-
-  <div class="controls" id="weatherBtns">
-    <button data-w="sun" class="on">☀️ Soleil</button>
-    <button data-w="cloud">⛅ Nuageux</button>
-    <button data-w="rain">🌧️ Pluie</button>
-    <button data-w="storm">⛈️ Orage</button>
-    <button data-w="snow">❄️ Neige</button>
-    <button data-w="fog">🌫️ Brouillard</button>
-    <button data-w="rainbow">🌈 Arc-en-ciel</button>
-    <button data-w="night">🌙 Nuit</button>
-  </div>
-
-  <div class="infobox">
-    <div class="box" id="fact">💡 <b>Le savais-tu ?</b><br><span id="factText"></span></div>
-    <div class="box" id="dress">🎒 <b>Je m'habille :</b><br><span id="dressText"></span></div>
-  </div>
-</section>
-
-<!-- ================= GUIDE ================= -->
-<section id="guide">
-  <h2>🔭 Le petit guide des nuages</h2>
-  <p class="lead">Lève la tête ! Les nuages vivent à des hauteurs différentes et chacun annonce un temps. <b>Touche un nuage</b> pour faire sa connaissance.</p>
-  <div class="altitude" id="altitude"></div>
-</section>
-
-<section id="mots">
-  <h2>🔤 Les mots magiques des nuages</h2>
-  <p class="lead">Les noms des nuages sont écrits en latin. Si tu connais ces petits mots, tu sais lire le ciel ! Touche un mot pour découvrir ce qu'il veut dire.</p>
-  <div class="words" id="words"></div>
-  <div class="box" id="wordOut">👆 Choisis un mot !</div>
-</section>
-
-<!-- ================= DÉFI ================= -->
-<section id="cquiz">
-  <h2>🕵️ Le défi du chasseur de nuages</h2>
-  <p class="lead">Un nuage apparaît : sauras-tu retrouver son nom ?</p>
-  <div class="cquiz">
-    <div class="score" id="cqScore"></div>
-    <div class="cqscene" id="cqScene"></div>
-    <div class="choices" id="cqChoices"></div>
-    <div class="explain" id="cqExplain"></div>
-    <div style="margin-top:10px"><button class="btn" id="cqNext">Nuage suivant ➡️</button></div>
-  </div>
-</section>
-
-<!-- ================= LABO ================= -->
-<section id="labo">
-  <h2>🧪 Le labo : fabrique ton ciel</h2>
-  <p class="lead">Deux expériences à faire à la maison (avec un adulte !). Appuie sur « Voir » pour regarder ce qui se passe.</p>
-  <div class="lab">
-    <div class="exp">
-      <h3>☁️ Un nuage dans un verre</h3>
-      <ol>
-        <li>Demande à un adulte de verser de l'eau bien chaude dans un grand verre.</li>
-        <li>Pose une assiette remplie de glaçons sur le verre.</li>
-        <li>Regarde : de la buée monte et forme un petit nuage sous l'assiette !</li>
-      </ol>
-      <div class="anim" id="anim1">
-        <div class="glass"></div><div class="plate"></div><div class="ice">🧊🧊🧊</div>
-        <span class="steam" style="left:46%"></span>
-        <span class="steam" style="left:50%;animation-delay:.8s"></span>
-        <span class="steam" style="left:54%;animation-delay:1.6s"></span>
-      </div>
-      <button class="btn" onclick="toggleAnim('anim1')">▶️ Voir</button>
-      <div class="why"><b>Pourquoi ?</b> L'air chaud et humide se refroidit au contact du froid : la vapeur d'eau devient de minuscules gouttes. C'est exactement ainsi que naissent les vrais nuages.</div>
-    </div>
-    <div class="exp">
-      <h3>🌧️ La pluie dans un bocal</h3>
-      <ol>
-        <li>Remplis un bocal d'eau aux trois quarts.</li>
-        <li>Pose dessus un nuage de mousse à raser (ou de chantilly).</li>
-        <li>Avec une pipette, fais tomber de l'eau colorée sur la mousse.</li>
-        <li>Quand le nuage est trop chargé, la couleur tombe en pluie !</li>
-      </ol>
-      <div class="anim" id="anim2">
-        <div class="jar"><div class="foam"></div></div>
-        <span class="color" style="left:44%;top:60px"></span>
-        <span class="color" style="left:49%;top:60px;animation-delay:.5s"></span>
-        <span class="color" style="left:54%;top:60px;animation-delay:1s"></span>
-        <span class="color" style="left:47%;top:60px;animation-delay:1.5s"></span>
-      </div>
-      <button class="btn" onclick="toggleAnim('anim2')">▶️ Voir</button>
-      <div class="why"><b>Pourquoi ?</b> Quand un nuage est trop lourd d'eau, il laisse tomber ses gouttes : c'est la pluie.</div>
-    </div>
-  </div>
-
-  <h3 style="margin:24px 0 10px">🌡️ Le thermomètre magique</h3>
-  <div class="therm">
-    <div class="thermwrap">
-      <div class="tube"><div class="mercury" id="merc"></div></div>
-      <div class="bulb" id="bulb"></div>
-    </div>
-    <div class="tcontrol">
-      <div class="big"><span id="tv">20</span>°C <span id="ticon">🙂</span></div>
-      <input type="range" id="trange" min="-20" max="40" value="20">
-      <p id="tmsg" style="margin-top:8px"></p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= QUIZ ================= -->
-<section id="quiz">
-  <h2>🧠 Le quiz du petit météorologue</h2>
-  <div class="quiz">
-    <div class="bar"><i id="qbar"></i></div>
-    <div class="score" id="qscore"></div>
-    <div class="qtext" id="qtext"></div>
-    <div class="choices" id="qchoices"></div>
-    <div class="explain" id="qexplain"></div>
-    <div style="margin-top:10px"><button class="btn" id="qnext" style="display:none">Suite ➡️</button></div>
-  </div>
-</section>
-
-<footer>
-  Fait avec ❤️ pour un petit curieux de 9 ans<br>
-  Inspiré par le livre « Le petit guide des nuages » de Blandine Pluchet (textes et dessins refaits ici avec nos propres mots).
-</footer>
-
-<!-- MODALE -->
-<div class="modal" id="modal">
-  <div class="card" id="card"></div>
+<main>
+<section id="accueil" class="visible">
+<div class="hero">
+<img class="bandeau" alt="Ciel et nuages" src="https://commons.wikimedia.org/wiki/Special:FilePath/Cumulus%20clouds%20in%20fair%20weather.jpeg?width=1000" onerror="this.style.display='none'">
+<div class="emoji" style="font-size:4rem">⛅</div>
+<h2>Bienvenue sur MétéoQuiz !</h2>
+<p>Découvre les secrets du ciel : nuages, vents, pluie, orages... Lis le guide puis teste-toi avec les quiz.</p>
 </div>
+<div class="grille">
+<div class="carte" data-nav="guide"><span class="emoji">📖</span><h3>Le Guide</h3><p>Tout comprendre, par catégorie.</p></div>
+<div class="carte" data-nav="quiz"><span class="emoji">🧠</span><h3>Les Quiz</h3><p>Teste-toi par thème.</p></div>
+<div class="carte" data-nav="glossaire"><span class="emoji">🔤</span><h3>Glossaire</h3><p>Les mots clés.</p></div>
+</div>
+</section>
+
+<section id="guide">
+<h2>📖 Guide de la météorologie</h2>
+<div class="guide-layout">
+<div class="guide-menu" id="guide-menu"></div>
+<div class="guide-contenu" id="guide-contenu"></div>
+</div>
+</section>
+
+<section id="quiz">
+<h2>🧠 Quiz</h2>
+<div id="quiz-choix">
+<p style="margin-bottom:1rem">Choisis une catégorie :</p>
+<div class="grille" id="quiz-categories"></div>
+</div>
+<div id="quiz-jeu" style="display:none"></div>
+</section>
+
+<section id="glossaire">
+<h2>🔤 Glossaire</h2>
+<input type="text" class="recherche" id="recherche" placeholder="🔍 Rechercher un mot...">
+<div id="liste-glossaire"></div>
+</section>
+</main>
+
+<footer>MétéoQuiz — Apprendre la météo en s'amusant 🌈<br><small>Images : Wikimedia Commons</small></footer>
 
 <script>
-/* =========================================================
-   DONNÉES DES NUAGES
-   ========================================================= */
-const CLOUDS = {
-  ci:{name:"Cirrus",latin:"Cirrus = « boucle de cheveux »",layer:"haut",alt:"6 000 à 12 000 m",
-    form:"Cristaux de glace",weather:"Beau temps… pour l'instant",tag:"#6db8f2",
-    shape:"wisp",
-    desc:"Ce sont de fines mèches blanches, très hautes, comme des coups de pinceau dans le ciel. Il y fait si froid qu'ils sont faits de minuscules cristaux de glace, pas de gouttes d'eau.",
-    tip:"Si leur nombre augmente et qu'ils s'épaississent, un changement de temps arrive souvent dans les 24 heures.",
-    fun:"Les avions de ligne volent à peu près à la même hauteur que les cirrus !"},
-  cc:{name:"Cirrocumulus",latin:"Cirrus + cumulus = « tas de boucles »",layer:"haut",alt:"6 000 à 12 000 m",
-    form:"Glace et gouttelettes",weather:"Temps variable",tag:"#6db8f2",
-    shape:"dots",
-    desc:"Ce sont de toutes petites boules blanches alignées comme des grains de riz ou des écailles de poisson. On appelle ce ciel un « ciel pommelé ».",
-    tip:"« Ciel pommelé, femme fardée ne sont pas de longue durée » : ce ciel disparaît vite.",
-    fun:"Ils sont rares : si tu en vois, prends une photo !"},
-  cs:{name:"Cirrostratus",latin:"Cirrus + stratus = « voile étalé »",layer:"haut",alt:"6 000 à 12 000 m",
-    form:"Cristaux de glace",weather:"La pluie approche",tag:"#6db8f2",
-    shape:"veil",
-    desc:"Un voile blanc et fin qui couvre tout le ciel, comme un drap transparent. Le Soleil reste visible à travers.",
-    tip:"Il fabrique parfois un halo : un grand cercle lumineux autour du Soleil ou de la Lune. C'est le signe d'une pluie dans la journée.",
-    fun:"Les cristaux de glace plient la lumière, comme un petit prisme."},
-  ac:{name:"Altocumulus",latin:"Altum + cumulus = « tas en hauteur »",layer:"moyen",alt:"2 000 à 6 000 m",
-    form:"Gouttelettes d'eau",weather:"Temps changeant, parfois orage l'été",tag:"#4aa3df",
-    shape:"patches",
-    desc:"Ce sont des paquets blancs et gris aux ombres plus sombres, rangés en bancs ou en rouleaux, un peu comme un troupeau de moutons dans le ciel.",
-    tip:"Un matin d'été chaud et lourd avec des altocumulus peut annoncer un orage l'après-midi.",
-    fun:"On les appelle aussi « moutons » à cause de leur aspect laineux."},
-  as:{name:"Altostratus",latin:"Altum + stratus = « couche en hauteur »",layer:"moyen",alt:"2 000 à 6 000 m",
-    form:"Gouttelettes et glace",weather:"Pluie ou neige en vue",tag:"#4aa3df",
-    shape:"gray",
-    desc:"Un grand drap gris-bleu qui couvre le ciel. Le Soleil devient un disque pâle, comme vu à travers un verre dépoli.",
-    tip:"Il n'y a pas d'ombres au sol quand il est là. Il apporte souvent une pluie fine et régulière.",
-    fun:"Quand le Soleil ressemble à une petite lune, pense à lui !"},
-  sc:{name:"Stratocumulus",latin:"Stratus + cumulus = « couche en tas »",layer:"bas",alt:"moins de 2 000 m",
-    form:"Gouttelettes d'eau",weather:"Temps gris mais généralement sec",tag:"#2f86c8",
-    shape:"rolls",
-    desc:"De gros rouleaux gris et blancs, serrés les uns contre les autres, avec parfois des trous de ciel bleu entre eux.",
-    tip:"C'est le nuage le plus courant ! Il donne un ciel triste mais rarement beaucoup de pluie.",
-    fun:"Il peut couvrir tout le ciel pendant des jours en hiver."},
-  st:{name:"Stratus",latin:"Stratus = « étalé »",layer:"bas",alt:"0 à 600 m",
-    form:"Gouttelettes d'eau",weather:"Ciel gris, bruine possible",tag:"#2f86c8",
-    shape:"flat",
-    desc:"Une couche grise, plate et uniforme, très basse. C'est presque du brouillard qui flotte au-dessus de nous.",
-    tip:"Il donne un temps morne et de la bruine (une pluie très fine). Il se dissipe souvent en milieu de journée.",
-    fun:"Si tu montes sur une colline dans le brouillard, tu es dans un stratus !"},
-  cu:{name:"Cumulus",latin:"Cumulus = « tas, amas »",layer:"bas",alt:"600 à 2 000 m",
-    form:"Gouttelettes d'eau",weather:"Beau temps",tag:"#2f86c8",
-    shape:"puff",
-    desc:"Les nuages « barbe à papa » de l'été : blancs, bien gonflés, avec un dessous plat et un dessus tout bosselé. C'est celui que tout le monde dessine.",
-    tip:"Petits, ils annoncent le beau temps. S'ils grossissent et montent très haut dans la journée, attention aux orages !",
-    fun:"Un seul petit cumulus peut peser autant que plusieurs éléphants (des centaines de tonnes d'eau)."},
-  ns:{name:"Nimbostratus",latin:"Nimbus + stratus = « couche de pluie »",layer:"bas",alt:"600 à 3 000 m",
-    form:"Gouttes d'eau et glace",weather:"Pluie ou neige continue",tag:"#2f86c8",
-    shape:"dark",
-    desc:"Un énorme manteau sombre et sans forme, qui cache complètement le Soleil. Il donne une pluie (ou une neige) qui dure des heures.",
-    tip:"Prends ton parapluie ! Le ciel est si sombre qu'on peut avoir envie d'allumer la lumière en pleine journée.",
-    fun:"C'est lui qui arrose les champs doucement, sans faire de dégâts."},
-  cb:{name:"Cumulonimbus",latin:"Cumulus + nimbus = « tas de pluie »",layer:"tour",alt:"de 500 m à plus de 12 000 m",
-    form:"Gouttes, grêle et glace",weather:"Orage, averses, grêle",tag:"#c0392b",
-    shape:"tower",
-    desc:"Le géant des nuages : une tour immense avec une base noire et un sommet aplati en forme d'enclume. Il peut être plus haut que le mont Everest !",
-    tip:"Pendant l'orage, mets-toi à l'abri dans une maison ou une voiture, et éloigne-toi des arbres isolés.",
-    fun:"L'éclair est si chaud qu'il atteint environ 30 000 °C, plus chaud que la surface du Soleil !"}
+var guide = [
+{id:'atmo',titre:'🌍 Atmosphère',contenu:'<h2>🌍 L\'atmosphère</h2><p>Couche de gaz autour de la Terre. La météo se passe dans la <strong>troposphère</strong> (0 à 12 km).</p><table><tr><th>Couche</th><th>Altitude</th><th>Particularité</th></tr><tr><td>Troposphère</td><td>0-12 km</td><td>Nuages, pluie, vent</td></tr><tr><td>Stratosphère</td><td>12-50 km</td><td>Couche d\'ozone</td></tr><tr><td>Mésosphère</td><td>50-85 km</td><td>Les météorites s\'y consument</td></tr><tr><td>Thermosphère</td><td>85-600 km</td><td>Aurores polaires</td></tr></table><div class="info">💡 La température baisse d\'environ 6,5 °C tous les 1000 m.</div><h3>Composition de l\'air</h3><ul><li>78 % azote</li><li>21 % oxygène</li><li>1 % autres gaz</li></ul>'},
+{id:'temp',titre:'🌡️ Température & pression',contenu:'<h2>🌡️ Température & pression</h2><h3>Température</h3><p>Elle dépend du soleil, de la saison, de l\'altitude et des nuages. Mesurée au thermomètre.</p><h3>Pression</h3><p>Poids de l\'air, mesuré en hectopascals (hPa) avec un baromètre. Moyenne : <strong>1013 hPa</strong>.</p><ul><li><strong>Anticyclone</strong> (haute pression) : temps stable.</li><li><strong>Dépression</strong> (basse pression) : nuages, pluie, vent.</li></ul><div class="info">💡 Un baromètre qui chute vite annonce souvent une dégradation.</div>'},
+{id:'nuages',titre:'☁️ Les nuages',contenu:'<h2>☁️ Les nuages</h2><p>Ensemble de gouttelettes d\'eau ou de cristaux de glace en suspension. L\'air chaud et humide monte, se refroidit et la vapeur se condense.</p><table><tr><th>Étage</th><th>Altitude</th><th>Nuages</th></tr><tr><td>Haut</td><td>6-12 km</td><td>Cirrus, Cirrostratus</td></tr><tr><td>Moyen</td><td>2-6 km</td><td>Altocumulus, Altostratus</td></tr><tr><td>Bas</td><td>0-2 km</td><td>Stratus, Stratocumulus</td></tr></table><ul><li><strong>Cumulus</strong> : "chou-fleur", beau temps.</li><li><strong>Cumulonimbus</strong> : nuage d\'orage, grêle.</li><li><strong>Cirrus</strong> : filaments de glace en altitude.</li><li><strong>Stratus</strong> : couche grise uniforme.</li><li><strong>Nimbostratus</strong> : pluie continue.</li></ul><div class="info">💡 Le brouillard est un nuage au niveau du sol.</div>'},
+{id:'vents',titre:'💨 Les vents',contenu:'<h2>💨 Les vents</h2><p>Le vent va des <strong>hautes pressions</strong> vers les <strong>basses pressions</strong>. Il est nommé selon d\'où il vient.</p><p>Vitesse : <strong>anémomètre</strong>. Direction : <strong>girouette</strong>.</p><table><tr><th>Beaufort</th><th>Nom</th><th>Vitesse</th></tr><tr><td>0</td><td>Calme</td><td>< 1 km/h</td></tr><tr><td>3</td><td>Petite brise</td><td>12-19 km/h</td></tr><tr><td>5</td><td>Bonne brise</td><td>29-38 km/h</td></tr><tr><td>7</td><td>Grand frais</td><td>50-61 km/h</td></tr><tr><td>9</td><td>Fort coup de vent</td><td>75-88 km/h</td></tr><tr><td>12</td><td>Ouragan</td><td>> 118 km/h</td></tr></table><ul><li><strong>Mistral</strong> : froid et violent, vallée du Rhône.</li><li><strong>Tramontane</strong> : nord-ouest, Languedoc.</li><li><strong>Alizés</strong> : vents réguliers tropicaux.</li><li><strong>Brise de mer</strong> : le jour, de la mer vers la terre.</li></ul>'},
+{id:'pluie',titre:'🌧️ Pluie, neige & grêle',contenu:'<h2>🌧️ Pluie, neige & grêle</h2><h3>Cycle de l\'eau</h3><ol><li>Évaporation</li><li>Condensation (nuages)</li><li>Précipitations</li><li>Ruissellement / infiltration</li></ol><h3>Types</h3><ul><li><strong>Bruine</strong> : gouttes très fines.</li><li><strong>Averse</strong> : brève et intense.</li><li><strong>Neige</strong> : flocons de cristaux de glace.</li><li><strong>Grésil</strong> : petits grains de glace.</li><li><strong>Grêle</strong> : billes de glace des orages.</li><li><strong>Pluie verglaçante</strong> : gèle au sol, très dangereuse.</li></ul><div class="info">💡 1 mm de pluie = 1 litre d\'eau par m² (pluviomètre).</div>'},
+{id:'orages',titre:'⛈️ Orages, éclairs, tonnerre',contenu:'<h2>⛈️ Orages, éclairs & tonnerre</h2><p>Un orage naît dans un <strong>cumulonimbus</strong> : les frottements entre gouttes et cristaux séparent les charges électriques.</p><h3>L\'éclair</h3><p>Décharge électrique jusqu\'à <strong>30 000 °C</strong>. Quand il touche le sol, c\'est la foudre.</p><h3>Le tonnerre</h3><p>L\'air chauffé brutalement se dilate : onde de choc sonore. On voit l\'éclair avant d\'entendre le tonnerre.</p><div class="info">💡 Compte les secondes entre éclair et tonnerre, divise par 3 = distance en km.</div><h3>⚠️ Sécurité</h3><div class="alerte"><ul><li>Abrite-toi dans un bâtiment ou une voiture.</li><li>Évite arbres isolés, hauteurs, eau, métal.</li><li>Débranche les appareils électriques.</li><li>Attends 30 minutes après le dernier tonnerre.</li></ul></div>'},
+{id:'extremes',titre:'🌪️ Phénomènes extrêmes',contenu:'<h2>🌪️ Phénomènes extrêmes</h2><h3>🌪️ Tornade</h3><p>Colonne d\'air tourbillonnante reliant un nuage au sol. Échelle de Fujita (F0 à F5).</p><h3>🌀 Ouragan / Typhon / Cyclone</h3><p>Même phénomène selon la région : <strong>ouragan</strong> (Atlantique), <strong>typhon</strong> (Pacifique), <strong>cyclone</strong> (océan Indien). Océan > 26 °C, vents > 118 km/h, <strong>œil</strong> calme au centre.</p><h3>🔥 Canicule</h3><p>Chaleur intense plusieurs jours, y compris la nuit.</p><h3>❄️ Vague de froid</h3><p>Chute des températures, parfois neige et blizzard.</p><h3>🌊 Inondation</h3><p>Débordement dû aux fortes pluies ou à la fonte des neiges.</p><div class="alerte">⚠️ Vigilance Météo-France : 🟢 vert, 🟡 jaune, 🟠 orange, 🔴 rouge.</div>'},
+{id:'lumiere',titre:'🌈 Phénomènes lumineux',contenu:'<h2>🌈 Phénomènes lumineux</h2><h3>🌈 Arc-en-ciel</h3><p>Soleil <em>derrière toi</em>, pluie <em>devant toi</em>. Les gouttes décomposent la lumière en 7 couleurs.</p><h3>🌅 Coucher de soleil rouge</h3><p>Lumière traversant plus d\'atmosphère : le bleu est dispersé, reste le rouge.</p><h3>🌕 Halo</h3><p>Cercle autour du soleil ou de la lune (cristaux de glace). Annonce souvent une dégradation.</p><h3>✨ Aurores polaires</h3><p>Particules du vent solaire frappant l\'atmosphère près des pôles.</p>'},
+{id:'outils',titre:'🔭 Outils & prévisions',contenu:'<h2>🔭 Outils & prévisions</h2><table><tr><th>Instrument</th><th>Mesure</th><th>Unité</th></tr><tr><td>Thermomètre</td><td>Température</td><td>°C</td></tr><tr><td>Baromètre</td><td>Pression</td><td>hPa</td></tr><tr><td>Hygromètre</td><td>Humidité</td><td>%</td></tr><tr><td>Anémomètre</td><td>Vitesse du vent</td><td>km/h</td></tr><tr><td>Girouette</td><td>Direction du vent</td><td>-</td></tr><tr><td>Pluviomètre</td><td>Pluie</td><td>mm</td></tr></table><h3>Prévoir la météo</h3><ul><li>Stations au sol, ballons-sondes, bouées</li><li>Satellites</li><li>Radars</li><li>Supercalculateurs</li></ul><div class="info">💡 Fiabilité : ~90 % à 3 jours, ~50 % à 10 jours.</div><h3>Météo ≠ Climat</h3><p>La météo = le temps à un instant donné. Le climat = la moyenne sur 30 ans ou plus.</p>'}
+];
+
+function img(fichier, legende){
+  var url='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(fichier)+'?width=700';
+  return '<figure class="illu"><img src="'+url+'" alt="'+legende+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><figcaption>'+legende+' (Wikimedia Commons)</figcaption></figure>';
+}
+
+var images = {
+  atmo:   ['Earth\'s atmosphere - Blue Marble.jpg','Fine couche de l\'atmosphère vue de l\'espace'],
+  temp:   ['Thermometer CF.svg','Thermomètre'],
+  nuages: ['Cloud types.jpg','Les différents types de nuages'],
+  vents:  ['Anemometer.jpg','Anémomètre'],
+  pluie:  ['Rain on window.jpg','Pluie sur une vitre'],
+  orages: ['Lightning over Oradea Romania 2.jpg','Éclair pendant un orage'],
+  extremes:['Tornado over Oklahoma.jpg','Tornade'],
+  lumiere:['Rainbow-over-Salatiga.jpg','Arc-en-ciel'],
+  outils: ['Weather station.jpg','Station météo']
+};
+guide.forEach(function(g){
+  if(images[g.id]){
+    var i=images[g.id];
+    g.contenu=g.contenu.replace('</h2>','</h2>'+img(i[0],i[1]));
+  }
+});
+
+var quizData = {
+nuages:{titre:'Nuages',emoji:'☁️',questions:[
+{q:"Quel nuage est associé aux orages ?",r:["Cirrus","Cumulonimbus","Stratus","Altocumulus"],b:1,e:"Le cumulonimbus est un énorme nuage vertical d'orage."},
+{q:"Quel nuage ressemble à des filaments blancs très hauts ?",r:["Cumulus","Nimbostratus","Cirrus","Stratus"],b:2,e:"Les cirrus sont faits de cristaux de glace."},
+{q:"Le brouillard est...",r:["Un nuage au sol","De la fumée","De la pluie fine","Un vent"],b:0,e:"C'est un nuage en contact avec le sol."},
+{q:"De quoi est fait un nuage ?",r:["De fumée","De vapeur invisible","De gouttelettes d'eau et cristaux de glace","De gaz"],b:2,e:"La vapeur est invisible, le nuage est fait de gouttelettes ou de glace."},
+{q:"Quel nuage donne une pluie continue ?",r:["Cumulus","Nimbostratus","Cirrus","Cirrocumulus"],b:1,e:"Le nimbostratus est une épaisse couche grise."},
+{q:"Les cumulus 'en chou-fleur' annoncent...",r:["Du beau temps","Un ouragan","De la neige","Un séisme"],b:0,e:"Ce sont les nuages du beau temps."}
+]},
+vents:{titre:'Vents',emoji:'💨',questions:[
+{q:"Quel instrument mesure la vitesse du vent ?",r:["Baromètre","Anémomètre","Pluviomètre","Hygromètre"],b:1,e:"L'anémomètre mesure la vitesse du vent."},
+{q:"Un vent d'ouest vient...",r:["De l'est","Du nord","De l'ouest","Du sud"],b:2,e:"Un vent porte le nom de sa provenance."},
+{q:"Le vent souffle des...",r:["Basses vers hautes pressions","Hautes vers basses pressions","Montagnes vers mer","Nuages vers sol"],b:1,e:"De la haute vers la basse pression."},
+{q:"Quelle échelle classe la force du vent ?",r:["Richter","Celsius","Beaufort","Fujita"],b:2,e:"Beaufort, de 0 à 12."},
+{q:"Le mistral est un vent...",r:["Chaud du sud","Froid et violent du nord","Tropical","Marin léger"],b:1,e:"Il souffle dans la vallée du Rhône."},
+{q:"À partir de quelle vitesse parle-t-on d'ouragan ?",r:["50 km/h","80 km/h","118 km/h","200 km/h"],b:2,e:"Force 12 : plus de 118 km/h."}
+]},
+pluie:{titre:'Pluie & eau',emoji:'🌧️',questions:[
+{q:"Quel instrument mesure la pluie ?",r:["Pluviomètre","Thermomètre","Girouette","Baromètre"],b:0,e:"Le pluviomètre mesure en mm."},
+{q:"Ordre du cycle de l'eau ?",r:["Précipitation, condensation, évaporation","Évaporation, condensation, précipitation","Condensation, évaporation, précipitation","Précipitation, évaporation, condensation"],b:1,e:"L'eau s'évapore, se condense, puis retombe."},
+{q:"1 mm de pluie équivaut à...",r:["1 litre par m²","1 litre par km²","10 litres par m²","1 cm d'eau"],b:0,e:"1 mm = 1 L/m²."},
+{q:"La grêle se forme surtout dans...",r:["Les cirrus","Les stratus","Les cumulonimbus","Le brouillard"],b:2,e:"Les courants violents des cumulonimbus font grossir les grêlons."},
+{q:"Qu'est-ce que la bruine ?",r:["Une pluie très fine","Une neige","Un orage léger","Du givre"],b:0,e:"Gouttes inférieures à 0,5 mm."},
+{q:"Quelle précipitation est la plus dangereuse sur route ?",r:["La bruine","La pluie verglaçante","L'averse","La rosée"],b:1,e:"Elle gèle au contact du sol."}
+]},
+orages:{titre:'Orages',emoji:'⛈️',questions:[
+{q:"Que perçoit-on en premier ?",r:["Le tonnerre","L'éclair","Les deux en même temps","La pluie"],b:1,e:"La lumière va plus vite que le son."},
+{q:"9 secondes entre éclair et tonnerre : distance ?",r:["1 km","3 km","9 km","27 km"],b:1,e:"9 ÷ 3 = 3 km."},
+{q:"Où NE PAS s'abriter ?",r:["Voiture","Maison","Sous un arbre isolé","Bâtiment en dur"],b:2,e:"Les arbres isolés attirent la foudre."},
+{q:"Combien attendre après le dernier tonnerre ?",r:["5 min","10 min","30 min","2 h"],b:2,e:"La règle des 30 minutes."},
+{q:"Le tonnerre est causé par...",r:["Le choc de deux nuages","La dilatation brutale de l'air chauffé","Le vent","La pluie"],b:1,e:"L'éclair crée une onde de choc."},
+{q:"Température d'un éclair ?",r:["100 °C","1 000 °C","30 000 °C","1 million °C"],b:2,e:"Environ 5 fois la surface du Soleil."}
+]},
+extremes:{titre:'Phénomènes extrêmes',emoji:'🌪️',questions:[
+{q:"Cyclone de l'Atlantique ?",r:["Typhon","Ouragan","Tornade","Mousson"],b:1,e:"Ouragan dans l'Atlantique."},
+{q:"Centre calme d'un cyclone ?",r:["Le cœur","L'œil","Le noyau","Le point zéro"],b:1,e:"L'œil du cyclone."},
+{q:"Quelle échelle mesure les tornades ?",r:["Beaufort","Richter","Fujita","Kelvin"],b:2,e:"Fujita, de F0 à F5."},
+{q:"Température minimale de l'océan pour un cyclone ?",r:["10 °C","18 °C","26 °C","40 °C"],b:2,e:"Au moins 26 °C."},
+{q:"Niveaux de vigilance Météo-France ?",r:["2","3","4","5"],b:2,e:"Vert, jaune, orange, rouge."},
+{q:"Qu'est-ce qu'une canicule ?",r:["Un orage chaud","Chaleur intense de plusieurs jours","Un vent chaud","Un jour de soleil"],b:1,e:"Y compris des nuits chaudes."}
+]},
+general:{titre:'Culture générale',emoji:'🌍',questions:[
+{q:"Différence météo / climat ?",r:["Aucune","Météo court terme, climat long terme","Le climat change chaque jour","La météo = la pluie"],b:1,e:"Le climat est la moyenne sur 30 ans."},
+{q:"Couche où se passe la météo ?",r:["Stratosphère","Mésosphère","Troposphère","Thermosphère"],b:2,e:"Du sol à environ 12 km."},
+{q:"Gaz le plus abondant dans l'air ?",r:["Oxygène","Azote","CO₂","Hydrogène"],b:1,e:"78 % d'azote."},
+{q:"Un anticyclone annonce...",r:["Du mauvais temps","Du beau temps stable","Un orage","Un cyclone"],b:1,e:"Haute pression = temps stable."},
+{q:"Pour voir un arc-en-ciel, le soleil est...",r:["Devant toi","Derrière toi","Au-dessus","Caché"],b:1,e:"Soleil dans le dos, pluie devant."},
+{q:"Baisse de température tous les 1000 m ?",r:["1 °C","6,5 °C","15 °C","20 °C"],b:1,e:"Gradient thermique moyen."}
+]}
 };
 
-/* =========================================================
-   DESSIN SVG DES NUAGES
-   ========================================================= */
-function cloudSVG(shape, big=false){
-  const w = "#fff", g="#b9c4cf", d="#5a6672";
-  const W=(inner,vb="0 0 200 110")=>`<svg viewBox="${vb}" class="${big?'big':''}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
-  switch(shape){
-    case "puff": return W(`
-      <path d="M30 88 Q8 88 12 68 Q16 52 36 56 Q40 30 68 34 Q80 12 108 26 Q134 14 148 40 Q176 38 178 64 Q190 88 164 88 Z" fill="${w}" stroke="#cfe0ee" stroke-width="2"/>
-      <path d="M30 88 H164" stroke="${g}" stroke-width="5" stroke-linecap="round"/>`);
-    case "wisp": return W(`
-      <g fill="none" stroke="${w}" stroke-width="7" stroke-linecap="round" opacity=".95">
-        <path d="M20 70 Q60 20 110 50 T190 30"/><path d="M10 90 Q70 50 120 78 T180 62" opacity=".8"/>
-        <path d="M40 40 Q80 10 130 28" opacity=".7"/></g>`);
-    case "dots": return W(`<g fill="${w}">${
-      Array.from({length:30},(_,i)=>{const x=14+(i%10)*18,y=26+Math.floor(i/10)*26+(i%2)*6;return `<ellipse cx="${x}" cy="${y}" rx="8" ry="6"/>`}).join("")
-    }</g>`);
-    case "veil": return W(`<rect x="0" y="14" width="200" height="82" rx="30" fill="${w}" opacity=".6"/>
-      <circle cx="100" cy="55" r="22" fill="#fff6a5"/><circle cx="100" cy="55" r="40" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>`);
-    case "patches": return W(`<g>${
-      [[30,40],[80,30],[130,42],[55,72],[105,70],[155,76]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="26" ry="15" fill="${w}"/><ellipse cx="${x+3}" cy="${y+7}" rx="22" ry="8" fill="${g}" opacity=".7"/>`).join("")
-    }</g>`);
-    case "gray": return W(`<rect x="0" y="16" width="200" height="78" rx="32" fill="#aeb9c5"/>
-      <circle cx="100" cy="52" r="18" fill="#e6edf2" opacity=".85"/>`);
-    case "rolls": return W(`<g>${
-      [0,1,2].map(r=>[0,1,2,3].map(c=>`<ellipse cx="${28+c*45+(r%2)*20}" cy="${30+r*26}" rx="28" ry="13" fill="${r==2?g:w}" stroke="${g}" stroke-width="2"/>`).join("")).join("")
-    }</g>`);
-    case "flat": return W(`<rect x="0" y="40" width="200" height="34" rx="17" fill="#c6ced6"/>
-      <rect x="0" y="62" width="200" height="22" rx="11" fill="#aab4be"/>
-      <g stroke="#8fb4d8" stroke-width="2" opacity=".6"><line x1="40" y1="88" x2="38" y2="102"/><line x1="100" y1="88" x2="98" y2="104"/><line x1="160" y1="88" x2="158" y2="102"/></g>`);
-    case "dark": return W(`<rect x="0" y="10" width="200" height="70" rx="30" fill="${d}"/>
-      <g stroke="#7fb3e6" stroke-width="3" stroke-linecap="round">${
-        Array.from({length:12},(_,i)=>`<line x1="${12+i*16}" y1="88" x2="${6+i*16}" y2="108"/>`).join("")}</g>`);
-    case "tower": return W(`
-      <path d="M85 100 L85 52 Q60 50 62 36 Q66 22 86 26 Q92 6 112 12 Q124 -2 140 10 Q158 8 160 24 L196 30 Q204 38 190 44 L120 46 L122 100 Z" fill="${w}" stroke="#d0dde8" stroke-width="2"/>
-      <path d="M60 96 Q100 76 148 96 L148 106 L60 106 Z" fill="${d}"/>
-      <path d="M104 60 L96 84 L106 84 L98 104" stroke="#ffd23f" stroke-width="4" fill="none" stroke-linejoin="round"/>`);
+var glossaire = [
+["Anémomètre","Mesure la vitesse du vent."],["Anticyclone","Zone de haute pression, temps stable."],["Averse","Pluie brève et intense."],["Baromètre","Mesure la pression atmosphérique."],["Beaufort","Échelle de 0 à 12 de la force du vent."],["Bruine","Pluie très fine."],["Canicule","Chaleur extrême de plusieurs jours."],["Condensation","Passage de la vapeur à l'état liquide."],["Cumulonimbus","Nuage d'orage."],["Cyclone","Dépression tropicale violente."],["Dépression","Zone de basse pression, temps instable."],["Évaporation","Passage de l'eau liquide à la vapeur."],["Foudre","Éclair qui touche le sol."],["Front","Limite entre deux masses d'air."],["Givre","Fine couche de glace sur surfaces froides."],["Grêle","Boules de glace tombant des orages."],["Grésil","Petits grains de glace translucides."],["Hectopascal","Unité de pression."],["Humidité","Quantité de vapeur d'eau dans l'air."],["Hygromètre","Mesure l'humidité."],["Isobare","Ligne de même pression sur une carte."],["Mousson","Vent saisonnier avec fortes pluies."],["Pluviomètre","Mesure la quantité de pluie."],["Rafale","Hausse brutale et brève du vent."],["Rosée","Gouttelettes déposées le matin."],["Tornade","Tourbillon d'air reliant nuage et sol."],["Troposphère","Couche basse de l'atmosphère."],["Verglas","Glace très glissante sur le sol."],["Vigilance","Système d'alerte à 4 couleurs."]
+];
+
+function afficher(id){
+  var sections=document.querySelectorAll('section');
+  for(var i=0;i<sections.length;i++){sections[i].classList.remove('visible');}
+  document.getElementById(id).classList.add('visible');
+  var boutons=document.querySelectorAll('#nav button');
+  for(var j=0;j<boutons.length;j++){
+    if(boutons[j].getAttribute('data-nav')===id){boutons[j].classList.add('actif');}
+    else{boutons[j].classList.remove('actif');}
+  }
+  window.scrollTo(0,0);
+  if(id==='quiz'){retourCategories();}
+}
+
+function ouvrirArticle(id){
+  var arts=document.querySelectorAll('.article');
+  for(var i=0;i<arts.length;i++){arts[i].classList.remove('visible');}
+  document.getElementById('art-'+id).classList.add('visible');
+  var bs=document.querySelectorAll('#guide-menu button');
+  for(var j=0;j<bs.length;j++){
+    if(bs[j].getAttribute('data-id')===id){bs[j].classList.add('actif');}
+    else{bs[j].classList.remove('actif');}
   }
 }
 
-/* =========================================================
-   SCÈNE PRINCIPALE
-   ========================================================= */
-const scene=document.getElementById('scene'), fx=document.getElementById('fx');
-const cloudsBox=document.getElementById('clouds');
-const flash=document.getElementById('flash'), bolt=document.getElementById('bolt');
-let weather='sun', fxTimer=null, boltTimer=null;
-
-// étoiles
-(()=>{const s=document.getElementById('stars');
-  for(let i=0;i<40;i++){const e=document.createElement('i');e.className='star';
-    e.style.left=Math.random()*100+'%';e.style.top=Math.random()*60+'%';
-    e.style.animationDelay=Math.random()*2+'s';s.appendChild(e)}})();
-
-const WEATHER = {
-  sun:{temp:25,clouds:1,cls:"",fact:"Le Soleil chauffe la Terre et fait s'évaporer l'eau des mers : c'est le début du voyage d'un nuage.",dress:"👕 T-shirt, 🕶️ lunettes et 🧢 casquette. N'oublie pas la crème solaire !"},
-  cloud:{temp:18,clouds:6,cls:"",fact:"Un nuage est fait de milliards de minuscules gouttes d'eau si légères qu'elles flottent dans l'air.",dress:"👖 Pantalon léger et 🧥 petite veste, au cas où il se rafraîchit."},
-  rain:{temp:12,clouds:8,cls:"rain",fact:"Une goutte de pluie met parfois plus de 10 minutes pour tomber de son nuage jusqu'au sol.",dress:"☔ Parapluie, 🧥 imperméable et 🥾 bottes de pluie !"},
-  storm:{temp:16,clouds:9,cls:"storm",fact:"Tu vois l'éclair avant d'entendre le tonnerre, car la lumière va bien plus vite que le son. Compte les secondes : 3 secondes = 1 km.",dress:"🏠 Reste à l'intérieur ! Dehors, c'est dangereux pendant un orage."},
-  snow:{temp:-3,clouds:7,cls:"snow",fact:"Un flocon est un cristal de glace à six branches, et il n'y en a pas deux exactement pareils.",dress:"🧤 Gants, 🧣 écharpe, 🧶 bonnet et 🥾 bottes chaudes."},
-  fog:{temp:6,clouds:3,cls:"fog",fact:"Le brouillard, c'est un nuage posé au sol : on peut littéralement marcher dedans !",dress:"🧥 Manteau chaud et 🦺 vêtement clair pour être bien vu."},
-  rainbow:{temp:19,clouds:3,cls:"rainbow",fact:"L'arc-en-ciel apparaît quand le Soleil brille à travers de fines gouttes de pluie : elles séparent la lumière en 7 couleurs. Le Soleil doit être dans ton dos !",dress:"🧥 Petite veste imperméable : il vient peut-être de pleuvoir."},
-  night:{temp:10,clouds:3,cls:"night",fact:"La nuit, le sol se refroidit. C'est pourquoi on voit parfois de la rosée ou du brouillard au petit matin.",dress:"🧥 Veste chaude et 🧦 chaussettes douillettes !"}
-};
-
-function makeClouds(n){
-  cloudsBox.innerHTML="";
-  for(let i=0;i<n;i++){
-    const c=document.createElement('div');c.className='cloud';
-    const sc=.6+Math.random()*.9;
-    c.style.top=(10+Math.random()*160)+'px';
-    c.style.transform=`scale(${sc})`;
-    c.style.animationDuration=(40+Math.random()*50)+'s';
-    c.style.animationDelay=(-Math.random()*60)+'s';
-    c.innerHTML=cloudSVG("puff");
-    cloudsBox.appendChild(c);
-  }
+function initGuide(){
+  var menu=document.getElementById('guide-menu');
+  var cont=document.getElementById('guide-contenu');
+  guide.forEach(function(g){
+    var b=document.createElement('button');
+    b.textContent=g.titre;
+    b.setAttribute('data-id',g.id);
+    b.addEventListener('click',function(){ouvrirArticle(g.id);});
+    menu.appendChild(b);
+    var a=document.createElement('div');
+    a.className='article';
+    a.id='art-'+g.id;
+    a.innerHTML=g.contenu;
+    cont.appendChild(a);
+  });
+  ouvrirArticle(guide[0].id);
 }
 
-function clearFx(){clearInterval(fxTimer);clearInterval(boltTimer);fx.innerHTML="";}
-function startRain(heavy){
-  fxTimer=setInterval(()=>{
-    for(let k=0;k<(heavy?4:2);k++){
-      const d=document.createElement('i');d.className='drop';
-      d.style.left=Math.random()*100+'%';d.style.top='-20px';
-      const dur=500+Math.random()*300;
-      fx.appendChild(d);
-      d.animate([{transform:'translateY(0)'},{transform:`translateY(${scene.clientHeight}px)
+var quizActuel=null,indexQ=0,score=0,questions=[];
+
+function melanger(t){return t.slice().sort(function(){return Math.random()-0.5;});}
+
+function initQuiz(){
+  var cont=document.getElementById('quiz-categories');
+  cont.innerHTML='';
+  Object.keys(quizData).forEach(function(cle){
+    var q=quizData[cle];
+    var meilleur=localStorage.getItem('meilleur_'+cle);
+    var d=document.createElement('div');
+    d.className='carte';
+    d.innerHTML='<span class="emoji">'+q.emoji+'</span><h3>'+q.titre+'</h3><p>'+q.questions.length+' questions</p><p style="color:#718096;font-size:.85rem">'+(meilleur!==null?'🏆 Meilleur : '+meilleur+'/'+q.questions.length:'Pas encore joué')+'</p>';
+    d.addEventListener('click',function(){lancerQuiz(cle);});
+    cont.appendChild(d);
+  });
+}
+
+function retourCategories(){
+  document.getElementById('quiz-jeu').style.display='none';
+  document.getElementById('quiz-choix').style.display='block';
+  initQuiz();
+}
+
+function lancerQuiz(cle){
+  quizActuel=cle;indexQ=0;score=0;
+  questions=melanger(quizData[cle].questions);
+  document.getElementById('quiz-choix').style.display='none';
+  document.getElementById('quiz-jeu').style.display='block';
+  afficherQuestion();
+}
+
+function afficherQuestion(){
+  var q=questions[indexQ];
+  var total=questions.length;
+  var zone=document.getElementById('quiz-jeu');
+  zone.innerHTML='<div class="quiz-box"><div class="meta"><span>'+quizData[quizActuel].emoji+' '+quizData[quizActuel].titre+'</span><span>Question '+(indexQ+1)+'/'+total+' — Score : '+score+'</span></div><div class="progress"><div style="width:'+(indexQ/total*100)+'%"></div></div><div class="question">'+q.q+'</div><div id="reponses"></div><div id="explication"></div><button class="btn" id="btn-suivant" style="display:none">'+(indexQ+1<total?'Question suivante →':'Voir mon résultat 🏁')+'</button></div>';
+  var rep=document.getElementById('reponses');
+  q.r.forEach(function(texte,i){
+    var b=document.createElement('button');
+    b.className='reponse';
+    b.textContent=texte;
+    b.addEventListener('click',function(){repondre(i);});
+    rep.appendChild(b);
+  });
+  document.getElementById('btn-suivant').addEventListener('click',suivante);
+}
+
+function repondre(i){
+  var q=questions[indexQ];
+  var bs=document.querySelectorAll('.reponse');
+  for(var k=0;k<bs.length;k++){
+    bs[k].disabled=true;
+    if(k===q.b){bs[k].classList.add('bonne');}
+    else if(k===i){bs[k].classList.add('mauvaise');}
+  }
+  if(i===q.b){score++;}
+  var ex=document.getElementById('explication');
+  ex.className='explication';
+  ex.innerHTML=(i===q.b?'✅ <strong>Bravo !</strong> ':'❌ <strong>Raté.</strong> ')+q.e;
+  document.getElementById('btn-suivant').style.display='inline-block';
+}
+
+function suivante(){
+  indexQ++;
+  if(indexQ<questions.length){afficherQuestion();}
+  else{finQuiz();}
+}
+
+function finQuiz(){
+  var total=questions.length;
+  var ancien=localStorage.getItem('meilleur_'+quizActuel);
+  if(ancien===null||score>parseInt(ancien,10)){localStorage.setItem('meilleur_'+quizActuel,score);}
+  var emoji,msg;
+  if(score===total){emoji='🏆';msg='Parfait ! Tu es un vrai météorologue !';}
+  else if(score>=total*0.7){emoji='🌟';msg='Très bien joué !';}
+  else if(score>=total*0.4){emoji='🙂';msg='Pas mal, relis le guide pour progresser.';}
+  else{emoji='📚';msg='Direction le guide, tu vas y arriver !';}
+  document.getElementById('quiz-jeu').innerHTML='<div class="quiz-box final"><div class="gros">'+emoji+'</div><h2>'+score+' / '+total+'</h2><p>'+msg+'</p><button class="btn" id="b-rejouer">🔁 Rejouer</button><button class="btn" id="b-autres">📚 Autres quiz</button><button class="btn" id="b-guide">📖 Voir le guide</button></div>';
+  document.getElementById('b-rejouer').addEventListener('click',function(){lancerQuiz(quizActuel);});
+  document.getElementById('b-autres').addEventListener('click',retourCategories);
+  document.getElementById('b-guide').addEventListener('click',function(){afficher('guide');});
+}
+
+function afficherGlossaire(filtre){
+  var f=(filtre||'').toLowerCase();
+  var html='';
+  glossaire.forEach(function(t){
+    if(t[0].toLowerCase().indexOf(f)!==-1||t[1].toLowerCase().indexOf(f)!==-1){
+      html+='<div class="terme"><strong>'+t[0]+'</strong> : '+t[1]+'</div>';
+    }
+  });
+  document.getElementById('liste-glossaire').innerHTML=html||'<p>Aucun résultat.</p>';
+}
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-nav]');
+  if(el){afficher(el.getAttribute('data-nav'));}
+});
+document.getElementById('recherche').addEventListener('input',function(){afficherGlossaire(this.value);});
+
+initGuide();
+initQuiz();
+afficherGlossaire('');
+</script>
+</body>
+</html>
